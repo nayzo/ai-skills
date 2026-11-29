@@ -1,0 +1,4 @@
+.worktrees
+
+# Runtime file written by worktree-manager.sh
+git-worktree/.cd_path
