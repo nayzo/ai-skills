@@ -12,5 +12,6 @@ echo "APP_ENV=test" > .env
 HOME="$tmp" bash "$script" create feat/PROJ-1/demo >/dev/null
 test -d .worktrees/feat/PROJ-1/demo || { echo "worktree not created"; exit 1; }
 test -f .worktrees/feat/PROJ-1/demo/.env || { echo ".env not copied"; exit 1; }
-HOME="$tmp" bash "$script" list | grep -q 'feat/PROJ-1/demo' || { echo "worktree not listed"; exit 1; }
+listing=$(HOME="$tmp" bash "$script" list)
+grep -q 'feat/PROJ-1/demo' <<<"$listing" || { echo "worktree not listed"; exit 1; }
 echo "smoke test passed"
