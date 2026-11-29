@@ -1,5 +1,5 @@
 /**
- * Git Worktree Manager — OpenCode Plugin
+ * Git Worktree Manager, OpenCode Plugin
  *
  * Exposes the worktree-manager.sh script as an OpenCode tool.
  * The AI can create, list, migrate and cleanup worktrees on request.
@@ -43,7 +43,7 @@ export default async () => ({
         branch: tool.schema
           .string()
           .describe(
-            "Branch name, e.g. feat/ALM-1234/my-feature or fix/ALM-5678/hotfix"
+            "Branch name, e.g. feat/PROJ-1234/my-feature or fix/PROJ-5678/hotfix"
           ),
         from_branch: tool.schema
           .string()

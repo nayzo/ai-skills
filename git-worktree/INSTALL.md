@@ -1,33 +1,34 @@
-# Git Worktree Manager — Installation
+# Git Worktree Manager: installation
 
-## Installation recommandée (one-liner)
+## Recommended install (one line)
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/nayzo/ai-skills/main/git-worktree/install.sh | bash
 ```
 
-L'installateur interactif configure :
-1. Le script dans `~/.local/share/git-worktree/worktree-manager.sh`
-2. La fonction shell `wt()` dans ton rc file (bash/zsh/fish)
-3. L'intégration IA au choix (Claude Code, Cursor, OpenCode)
+The interactive installer sets up:
+1. the script in `~/.local/share/git-worktree/worktree-manager.sh`
+2. the `wt()` shell function in your rc file (bash, zsh or fish)
+3. the agent integration you choose (Claude Code, Cursor, OpenCode)
 
-Test après installation :
+Check the installation:
+
 ```bash
-source ~/.zshrc   # ou ~/.bashrc
+source ~/.zshrc   # or ~/.bashrc
 wt list
 ```
 
 ---
 
-## Prérequis
+## Requirements
 
-- Git ≥ 2.5
+- Git 2.5 or later
 - Bash
-- curl (pour l'installateur et `wt update`)
+- curl (for the installer and `wt update`)
 
 ---
 
-## Installation manuelle
+## Manual installation
 
 ### 1. Script
 
@@ -38,9 +39,9 @@ curl -sSL https://raw.githubusercontent.com/nayzo/ai-skills/main/git-worktree/wo
 chmod +x ~/.local/share/git-worktree/worktree-manager.sh
 ```
 
-### 2. Fonction shell (bash/zsh)
+### 2. Shell function (bash or zsh)
 
-Ajouter dans `~/.zshrc` ou `~/.bashrc` :
+Add to `~/.zshrc` or `~/.bashrc`:
 
 ```bash
 # Git Worktree Manager
@@ -59,14 +60,14 @@ wt() {
 }
 ```
 
-> **Pourquoi une fonction et pas un alias ?**
-> Un alias lance un sous-processus — son `cd` ne peut pas affecter le shell parent.
-> La fonction `wt()` lit le chemin cible dans `.cd_path` (écrit par le script) et fait le `cd` dans le shell courant.
-> La logique est entièrement dans le script : `wt update` suffit pour tout mettre à jour.
+> **Why a function and not an alias?**
+> An alias runs a subprocess, and its `cd` cannot change the parent shell.
+> `wt()` reads the target path from `.cd_path` (written by the script) and runs `cd` in the current shell.
+> All the logic lives in the script, so `wt update` is enough to update everything.
 
-### 2b. Fonction shell (fish)
+### 2b. Shell function (fish)
 
-Ajouter dans `~/.config/fish/config.fish` :
+Add to `~/.config/fish/config.fish`:
 
 ```fish
 # Git Worktree Manager
@@ -86,9 +87,9 @@ end
 
 ---
 
-## Intégration IA
+## Agent integrations
 
-### Claude Code CLI
+### Claude Code
 
 ```bash
 mkdir -p ~/.claude/commands ~/.claude/scripts/git-worktree
@@ -97,11 +98,12 @@ curl -sSL https://raw.githubusercontent.com/nayzo/ai-skills/main/git-worktree/cl
 cp ~/.local/share/git-worktree/worktree-manager.sh ~/.claude/scripts/git-worktree/worktree-manager.sh
 ```
 
-Utilisation dans Claude Code :
+Usage in Claude Code:
+
 ```
-/git-worktree create feat/ALM-1234/ma-feature
+/git-worktree create feat/PROJ-1234/my-feature
 /git-worktree list
-/git-worktree migrate feat/ALM-1234/ma-feature
+/git-worktree migrate feat/PROJ-1234/my-feature
 ```
 
 ### OpenCode
@@ -112,7 +114,8 @@ curl -sSL https://raw.githubusercontent.com/nayzo/ai-skills/main/git-worktree/op
   -o ~/.config/opencode/plugins/git-worktree/plugin.ts
 ```
 
-Ajouter dans `~/.config/opencode/config.json` :
+Add to `~/.config/opencode/config.json`:
+
 ```json
 {
   "plugins": ["~/.config/opencode/plugins/git-worktree/plugin.ts"]
@@ -121,7 +124,8 @@ Ajouter dans `~/.config/opencode/config.json` :
 
 ### Cursor
 
-Dans le projet (une fois) :
+In each project (once):
+
 ```bash
 mkdir -p .cursor/rules
 curl -sSL https://raw.githubusercontent.com/nayzo/ai-skills/main/git-worktree/cursor/git-worktree.mdc \
@@ -130,24 +134,24 @@ curl -sSL https://raw.githubusercontent.com/nayzo/ai-skills/main/git-worktree/cu
 
 ---
 
-## Structure créée dans le projet
+## Layout created in a project
 
 ```
-monrepo/
+my-repo/
 ├── .git/
 ├── src/
-└── .worktrees/               ← gitignored automatiquement
-    ├── feat/ALM-1234/desc    ← worktree isolé
+└── .worktrees/               ← ignored by Git automatically
+    ├── feat/PROJ-1234/desc   ← isolated worktree
     │   ├── vendor -> ../../../../vendor  (symlink)
-    │   ├── .env              (copié)
+    │   ├── .env              (copied)
     │   └── src/              (branch checkout)
-    └── fix/hotfix/           ← autre worktree
+    └── fix/hotfix/           ← another worktree
 ```
 
-## Mise à jour
+## Update
 
 ```bash
 wt update
 ```
 
-Met à jour `worktree-manager.sh` depuis GitHub. La fonction `wt()` dans ton rc file n'a pas besoin d'être modifiée.
+Updates `worktree-manager.sh` from GitHub. The `wt()` function in your rc file does not need to change.

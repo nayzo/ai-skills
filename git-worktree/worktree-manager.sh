@@ -13,7 +13,7 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# Get repo root — always the main worktree, even when called from a worktree
+# Get repo root, always the main worktree, even when called from a worktree
 GIT_ROOT=$(git worktree list --porcelain | awk 'NR==1{print $2}')
 WORKTREE_DIR="$GIT_ROOT/.worktrees"
 
@@ -44,7 +44,8 @@ copy_env_files() {
   local env_files=()
   for f in "$GIT_ROOT"/.env*; do
     if [[ -f "$f" ]]; then
-      local basename=$(basename "$f")
+      local basename
+      basename=$(basename "$f")
       # Skip .env.example (that's typically committed to git)
       if [[ "$basename" != ".env.example" ]]; then
         env_files+=("$basename")
@@ -78,7 +79,7 @@ copy_env_files() {
 # Create a new worktree
 create_worktree() {
   local branch_name="$1"
-  # Strip leading "origin/" if user passed it — the script adds it internally
+  # Strip leading "origin/" if user passed it, the script adds it internally
   local from_branch="${2#origin/}"
   from_branch="${from_branch:-main}"
 
@@ -138,7 +139,7 @@ create_worktree() {
     local depth
     depth=$(echo ".worktrees/$branch_name" | tr '/' '\n' | wc -l | tr -d ' ')
     local dots
-    dots=$(printf '../%.0s' $(seq 1 $depth))
+    dots=$(printf '../%.0s' $(seq 1 "$depth"))
     ln -sf "${dots}vendor" "$worktree_path/vendor"
     echo -e "  ${GREEN}✓ vendor → ${dots}vendor (symlink)${NC}"
   fi
@@ -151,7 +152,7 @@ create_worktree() {
     local depth
     depth=$(echo ".worktrees/$branch_name" | tr '/' '\n' | wc -l | tr -d ' ')
     local dots
-    dots=$(printf '../%.0s' $(seq 1 $depth))
+    dots=$(printf '../%.0s' $(seq 1 "$depth"))
     ln -sf "${dots}docker/compose/docker-compose.override.yml" "$override_dest"
     echo -e "  ${GREEN}✓ docker/compose/docker-compose.override.yml → symlink${NC}"
   fi
@@ -198,9 +199,9 @@ list_worktrees() {
     worktree_path=$(dirname "$git_file")
     count=$((count + 1))
 
-    # Affiche le chemin relatif depuis .worktrees/ pour lisibilité
+    # Show the path relative to .worktrees/ for readability
     local worktree_name
-    worktree_name="${worktree_path#$WORKTREE_DIR/}"
+    worktree_name="${worktree_path#"$WORKTREE_DIR"/}"
 
     local branch
     branch=$(git -C "$worktree_path" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown")
@@ -280,7 +281,7 @@ copy_env_to_worktree() {
 # Migrate uncommitted changes from current location to a new worktree
 migrate_to_worktree() {
   local branch_name="$1"
-  # Strip leading "origin/" if user passed it — the script adds it internally
+  # Strip leading "origin/" if user passed it, the script adds it internally
   local from_branch="${2#origin/}"
   from_branch="${from_branch:-main}"
 
@@ -328,7 +329,7 @@ migrate_to_worktree() {
   write_cd_path "$worktree_path"
 }
 
-# Clean up worktrees — interactive multi-select
+# Clean up worktrees, interactive multi-select
 cleanup_worktrees() {
   if [[ ! -d "$WORKTREE_DIR" ]]; then
     echo -e "${YELLOW}No worktrees to clean up${NC}"
@@ -346,10 +347,10 @@ cleanup_worktrees() {
     local worktree_path
     worktree_path=$(dirname "$git_file")
     local worktree_name
-    worktree_name="${worktree_path#$WORKTREE_DIR/}"
+    worktree_name="${worktree_path#"$WORKTREE_DIR"/}"
 
     if [[ "$PWD" == "$worktree_path" ]]; then
-      echo -e "  ${YELLOW}(skip) $worktree_name — currently active${NC}"
+      echo -e "  ${YELLOW}(skip) $worktree_name, currently active${NC}"
       continue
     fi
 
@@ -395,7 +396,7 @@ cleanup_worktrees() {
   local removed_branches=()
   for worktree_path in "${selected_paths[@]}"; do
     local worktree_name
-    worktree_name="${worktree_path#$WORKTREE_DIR/}"
+    worktree_name="${worktree_path#"$WORKTREE_DIR"/}"
     local branch
     branch=$(git -C "$worktree_path" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
     git worktree remove "$worktree_path" --force 2>/dev/null || rm -rf "$worktree_path"
@@ -468,12 +469,12 @@ Commands:
   help                     Show this help
 
 Examples:
-  worktree-manager.sh create feat/ALM-1234/my-feature
-  worktree-manager.sh create fix/ALM-5678/my-fix main
-  worktree-manager.sh migrate feat/ALM-1234/my-feature
+  worktree-manager.sh create feat/PROJ-1234/my-feature
+  worktree-manager.sh create fix/PROJ-5678/my-fix main
+  worktree-manager.sh migrate feat/PROJ-1234/my-feature
   worktree-manager.sh list
-  worktree-manager.sh switch feat/ALM-1234/my-feature
-  worktree-manager.sh copy-env feat/ALM-1234/my-feature
+  worktree-manager.sh switch feat/PROJ-1234/my-feature
+  worktree-manager.sh copy-env feat/PROJ-1234/my-feature
   worktree-manager.sh cleanup
   worktree-manager.sh update
 
