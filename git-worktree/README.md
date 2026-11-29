@@ -1,61 +1,60 @@
 # git-worktree
 
-Skill Git Worktree générique — compatible **Claude Code**, **OpenCode**, **Cursor**, et usage standalone.
+A Git worktree manager for **Claude Code**, **OpenCode**, **Cursor** and the plain shell.
 
-## Pourquoi les worktrees ?
+## Why worktrees
 
-Git worktrees permettent de travailler sur plusieurs branches **simultanément** sans stash ni checkout. Chaque worktree est un répertoire isolé qui partage le même `.git` (objets, historique, stash).
+Git worktrees let you work on several branches **at the same time**, without stashing or switching. Each worktree is an isolated directory that shares the same `.git` (objects, history, stash).
 
 ```
-monrepo/
-├── .git/                              ← partagé
+my-repo/
+├── .git/                              ← shared
 ├── src/                               ← main
 └── .worktrees/
-    ├── feat/ALM-1234/ma-feature       ← branche indépendante
-    └── fix/ALM-5678/hotfix            ← autre branche indépendante
+    ├── feat/PROJ-1234/my-feature      ← independent branch
+    └── fix/PROJ-5678/hotfix           ← another independent branch
 ```
 
-## Structure
+## Layout
 
 ```
 git-worktree/
-├── worktree-manager.sh      ← script Bash, moteur commun
-├── install.sh               ← installateur interactif (recommandé)
+├── worktree-manager.sh      ← Bash engine shared by every integration
+├── install.sh               ← interactive installer (recommended)
 ├── claude-code/
-│   └── SKILL.md             ← slash command /git-worktree pour Claude Code CLI
+│   └── SKILL.md             ← /git-worktree slash command for Claude Code
 ├── opencode/
-│   └── plugin.ts            ← plugin TypeScript pour OpenCode
+│   └── plugin.ts            ← OpenCode plugin
 ├── cursor/
-│   └── git-worktree.mdc     ← Cursor Rules (.cursor/rules/)
-├── INSTALL.md               ← guide d'installation par outil
-└── README.md                ← ce fichier
+│   └── git-worktree.mdc     ← Cursor rules (.cursor/rules/)
+├── INSTALL.md               ← manual installation per tool
+└── README.md                ← this file
 ```
 
-## Commandes
+## Commands
 
-| Commande | Description |
+| Command | Description |
 |---|---|
-| `create <branch> [from]` | Crée un worktree (copie .env, symlink vendor) + cd auto |
-| `migrate <branch> [from]` | Déplace le code non commité dans un nouveau worktree + cd auto |
-| `switch <branch\|main>` | Bascule vers un worktree (ou le repo principal) + cd auto |
-| `list` | Liste tous les worktrees actifs |
-| `copy-env [branch]` | Copie les .env vers un worktree existant |
-| `cleanup` | Supprime interactivement les worktrees (sélection par numéro) |
-| `update` | Met à jour le script depuis GitHub |
+| `create <branch> [from]` | Create a worktree (copies `.env` files, links `vendor`) and move into it |
+| `migrate <branch> [from]` | Move uncommitted changes into a new worktree and move into it |
+| `switch <branch\|main>` | Move to a worktree, or back to the main checkout |
+| `list` | List every active worktree |
+| `copy-env [branch]` | Copy `.env` files into an existing worktree |
+| `cleanup` | Remove worktrees interactively (pick by number) |
+| `update` | Update the script from GitHub |
 
-## Installation rapide
+## Quick install
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/nayzo/ai-skills/main/git-worktree/install.sh | bash
 ```
 
-L'installateur configure automatiquement :
-- Le script dans `~/.local/share/git-worktree/`
-- La fonction shell `wt()` dans ton rc file (bash/zsh/fish)
-- L'intégration IA au choix (Claude Code, Cursor, OpenCode)
+The installer sets up:
+- the script in `~/.local/share/git-worktree/`
+- the `wt()` shell function in your rc file (bash, zsh or fish)
+- the agent integration you choose (Claude Code, Cursor, OpenCode)
 
-> La fonction `wt()` est un thin wrapper : elle lit `~/.local/share/git-worktree/.cd_path`
-> après chaque commande pour changer le répertoire dans le shell courant.
-> `wt update` suffit pour mettre à jour toute la logique — la fonction dans le rc file ne change plus.
+> `wt()` is a thin wrapper: after each command it reads `~/.local/share/git-worktree/.cd_path` to change directory in the current shell.
+> `wt update` updates all the logic; the function in your rc file never needs to change.
 
-Voir [INSTALL.md](./INSTALL.md) pour l'installation manuelle par outil.
+See [INSTALL.md](./INSTALL.md) for manual installation per tool.

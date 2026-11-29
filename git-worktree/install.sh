@@ -1,5 +1,5 @@
 #!/bin/bash
-# Git Worktree Manager — Installer
+# Git Worktree Manager, Installer
 # Usage: curl -sSL https://raw.githubusercontent.com/nayzo/ai-skills/main/git-worktree/install.sh | bash
 
 set -e
@@ -16,7 +16,7 @@ INSTALL_DIR="$HOME/.local/share/git-worktree"
 SCRIPT_PATH="$INSTALL_DIR/worktree-manager.sh"
 
 echo ""
-echo -e "${BOLD}${BLUE}Git Worktree Manager — Installer${NC}"
+echo -e "${BOLD}${BLUE}Git Worktree Manager, Installer${NC}"
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo ""
 
@@ -43,7 +43,7 @@ add_alias_to_file() {
   local rc_file="$1"
 
   if [[ ! -f "$rc_file" ]]; then
-    return 1  # fichier absent, on essaie le suivant
+    return 1  # file missing, try the next one
   fi
 
   if grep -q "worktree-manager" "$rc_file" 2>/dev/null; then
@@ -74,7 +74,7 @@ ENDOFWT
   return 0
 }
 
-# Essaie les fichiers dans l'ordre, prend le premier qui existe
+# Try the files in order and use the first one that exists
 resolve_rc_file() {
   local candidates=("$@")
   for f in "${candidates[@]}"; do
@@ -83,7 +83,7 @@ resolve_rc_file() {
       return
     fi
   done
-  # Aucun trouvé : fallback sur .profile (standard POSIX, toujours présent)
+  # None found: fall back to .profile (POSIX standard, always present)
   echo "$HOME/.profile"
 }
 
@@ -167,7 +167,7 @@ for choice in $ai_choices; do
       cp "$SCRIPT_PATH" "$HOME/.claude/scripts/git-worktree/worktree-manager.sh"
       echo -e "  ${GREEN}✓ SKILL.md → ~/.claude/commands/git-worktree.md${NC}"
       echo -e "  ${GREEN}✓ Script  → ~/.claude/scripts/git-worktree/worktree-manager.sh${NC}"
-      echo -e "  ${YELLOW}  Usage dans Claude Code : /git-worktree create feat/xxx${NC}"
+      echo -e "  ${YELLOW}  Usage in Claude Code: /git-worktree create feat/xxx${NC}"
       ;;
     2)
       echo ""
@@ -181,7 +181,7 @@ for choice in $ai_choices; do
         mkdir -p "$project_path/.cursor/rules"
         curl -sSL "$BASE_URL/cursor/git-worktree.mdc" -o "$project_path/.cursor/rules/git-worktree.mdc"
         echo -e "  ${GREEN}✓ Rule → $project_path/.cursor/rules/git-worktree.mdc${NC}"
-        echo -e "  ${YELLOW}  Cursor charge automatiquement les rules au démarrage${NC}"
+        echo -e "  ${YELLOW}  Cursor loads the rules automatically on startup${NC}"
       fi
       ;;
     3)
@@ -192,8 +192,8 @@ for choice in $ai_choices; do
       echo -e "  ${GREEN}✓ Plugin → ~/.config/opencode/plugins/git-worktree/plugin.ts${NC}"
 
       # Auto-update config.json
-      local oc_config="$HOME/.config/opencode/config.json"
-      local plugin_entry="$HOME/.config/opencode/plugins/git-worktree/plugin.ts"
+      oc_config="$HOME/.config/opencode/config.json"
+      plugin_entry="$HOME/.config/opencode/plugins/git-worktree/plugin.ts"
       if command -v python3 &>/dev/null; then
         python3 - "$oc_config" "$plugin_entry" << 'PYEOF'
 import json, sys, os
@@ -211,27 +211,27 @@ os.makedirs(os.path.dirname(config_file), exist_ok=True)
 with open(config_file, "w") as f:
     json.dump(config, f, indent=2)
 PYEOF
-        echo -e "  ${GREEN}✓ Plugin enregistré dans $oc_config${NC}"
+        echo -e "  ${GREEN}✓ Plugin registered in $oc_config${NC}"
       elif command -v jq &>/dev/null; then
         if [[ -f "$oc_config" ]]; then
-          local tmp; tmp=$(mktemp)
+          tmp; tmp=$(mktemp)
           jq --arg p "$plugin_entry" '.plugins = ((.plugins // []) + [$p] | unique)' "$oc_config" > "$tmp" && mv "$tmp" "$oc_config"
         else
           mkdir -p "$(dirname "$oc_config")"
           echo "{\"plugins\": [\"$plugin_entry\"]}" > "$oc_config"
         fi
-        echo -e "  ${GREEN}✓ Plugin enregistré dans $oc_config${NC}"
+        echo -e "  ${GREEN}✓ Plugin registered in $oc_config${NC}"
       else
-        echo -e "  ${YELLOW}  python3/jq introuvable — ajoute manuellement dans $oc_config :${NC}"
+        echo -e "  ${YELLOW}  python3 or jq not found, add it manually to $oc_config:${NC}"
         echo -e "  { \"plugins\": [\"$plugin_entry\"] }"
       fi
-      echo -e "  ${YELLOW}  Usage : demande à OpenCode 'wt create feat/ALM-xxx/desc' ou utilise directement : wt create feat/ALM-xxx/desc${NC}"
+      echo -e "  ${YELLOW}  Usage: ask OpenCode 'wt create feat/PROJ-123/desc' or run: wt create feat/PROJ-123/desc${NC}"
       ;;
     4)
       echo -e "  ${GREEN}✓ Standalone uniquement${NC}"
       ;;
     *)
-      echo -e "  ${YELLOW}Choix ignoré : $choice${NC}"
+      echo -e "  ${YELLOW}Ignored choice: $choice${NC}"
       ;;
   esac
 done
@@ -239,14 +239,14 @@ done
 # --- Done ---
 echo ""
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
-echo -e "${GREEN}${BOLD}Installation terminée !${NC}"
+echo -e "${GREEN}${BOLD}Installation complete!${NC}"
 echo ""
 echo -e "  Recharge ton shell : ${BOLD}source $SOURCED_FILE${NC}  (ou ouvre un nouveau terminal)"
 echo ""
 echo -e "  Commandes disponibles :"
-echo -e "    ${BOLD}wt create feat/ALM-1234/ma-feature${NC}"
+echo -e "    ${BOLD}wt create feat/PROJ-1234/ma-feature${NC}"
 echo -e "    ${BOLD}wt list${NC}"
-echo -e "    ${BOLD}wt migrate feat/ALM-1234/ma-feature${NC}"
+echo -e "    ${BOLD}wt migrate feat/PROJ-1234/ma-feature${NC}"
 echo -e "    ${BOLD}wt cleanup${NC}"
-echo -e "    ${BOLD}wt update${NC}   ← mise à jour depuis GitHub"
+echo -e "    ${BOLD}wt update${NC}   ← update from GitHub"
 echo ""
